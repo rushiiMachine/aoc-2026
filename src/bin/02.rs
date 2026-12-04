@@ -29,8 +29,7 @@ fn waypoint_to_idx(wp: char) -> i32 {
 // 2 4   b 2 3 4 5 6 1
 // 1 5   v 1 2 3 4 5 6
 
-// next wp to look for: -1 % 6 == 5 (rem_euclid)
-
+/// Calculate the distance between two waypoints specified by their indices.
 fn waypoints_dist(a_idx: i32, b_idx: i32) -> i32 {
     if a_idx >= b_idx {
         let prev_next_dist = WAYPOINT_COUNT - a_idx;
