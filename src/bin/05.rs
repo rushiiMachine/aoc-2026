@@ -1,4 +1,5 @@
 use itertools::{Itertools, repeat_n};
+use std::collections::HashSet;
 
 advent_of_code::solution!(5);
 
@@ -74,8 +75,9 @@ fn parse_button(input: &str) -> Vec<Button> {
     buttons
 }
 
-fn emulate_buttons(buttons: &[Button]) -> u64 {
-    buttons.iter().fold(0, move |state, button| match button {
+#[inline]
+fn emulate_buttons(start: u64, buttons: &[Button]) -> u64 {
+    buttons.iter().fold(start, move |state, button| match button {
         Button::Append(digit) => state * 10 + (*digit as u64),
         Button::Multiply(digit) => state * (*digit as u64),
         Button::Divide(digit) => state / (*digit as u64),
@@ -87,13 +89,40 @@ fn emulate_buttons(buttons: &[Button]) -> u64 {
 
 pub fn part_one(input: &str) -> Option<u64> {
     let buttons = parse_button(input);
-    let orderings = repeat_n(buttons.into_iter(), 3).multi_cartesian_product();
+    let orderings = repeat_n(buttons.into_iter(), 3)
+        .multi_cartesian_product();
 
-    Some(orderings.map(|btns| emulate_buttons(&*btns)).unique().sum())
+    Some(orderings
+        .map(|btns| emulate_buttons(0, &*btns))
+        .unique()
+        .sum())
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let buttons = parse_button(input);
+
+    let mut visited = HashSet::new();
+    let mut found = vec![0u64];
+
+    while let Some(num) = found.pop() {
+        // Don't re-process duplicates
+        if !visited.insert(num) {
+            continue;
+        }
+
+        for btn in buttons.iter().copied() {
+            let new_num = emulate_buttons(num, &[btn]);
+            if new_num > 9999 {
+                continue;
+            }
+
+            if !visited.contains(&new_num) {
+                found.push(new_num);
+            }
+        }
+    }
+
+    Some(visited.into_iter().sum())
 }
 
 #[cfg(test)]
@@ -102,86 +131,104 @@ mod tests {
 
     #[test]
     fn test_emulator() {
-        assert_eq!(0, emulate_buttons(&[]));
-        assert_eq!(
-            1,
-            emulate_buttons(&[Button::Append(9), Button::Octal, Button::Backspace,])
-        );
-        assert_eq!(
-            2,
-            emulate_buttons(&[Button::Append(9), Button::Divide(2), Button::Divide(2),])
-        );
-        assert_eq!(4, emulate_buttons(&[Button::Append(9), Button::Divide(2),]));
-        assert_eq!(
-            5,
-            emulate_buttons(&[Button::Append(9), Button::Octal, Button::Divide(2),])
-        );
-        assert_eq!(
-            8,
-            emulate_buttons(&[Button::Append(9), Button::Multiply(9), Button::Backspace,])
-        );
-        assert_eq!(9, emulate_buttons(&[Button::Append(9),]));
-        assert_eq!(11, emulate_buttons(&[Button::Append(9), Button::Octal,]));
-        assert_eq!(
-            13,
-            emulate_buttons(&[Button::Append(9), Button::Octal, Button::Octal,])
-        );
-        assert_eq!(
-            36,
-            emulate_buttons(&[Button::Append(9), Button::Divide(2), Button::Multiply(9),])
-        );
-        assert_eq!(
-            40,
-            emulate_buttons(&[Button::Append(9), Button::Multiply(9), Button::Divide(2),])
-        );
-        assert_eq!(
-            49,
-            emulate_buttons(&[Button::Append(9), Button::Append(9), Button::Divide(2),])
-        );
-        assert_eq!(
-            81,
-            emulate_buttons(&[Button::Append(9), Button::Multiply(9),])
-        );
-        assert_eq!(
-            89,
-            emulate_buttons(&[
-                Button::Append(9),
-                Button::Multiply(9),
-                Button::Replace(1, 9),
-            ])
-        );
-        assert_eq!(
-            99,
-            emulate_buttons(&[Button::Append(9), Button::Append(9),])
-        );
-        assert_eq!(
-            119,
-            emulate_buttons(&[Button::Append(9), Button::Octal, Button::Append(9),])
-        );
-        assert_eq!(
-            121,
-            emulate_buttons(&[Button::Append(9), Button::Multiply(9), Button::Octal,])
-        );
-        assert_eq!(
-            143,
-            emulate_buttons(&[Button::Append(9), Button::Append(9), Button::Octal,])
-        );
-        assert_eq!(
-            729,
-            emulate_buttons(&[Button::Append(9), Button::Multiply(9), Button::Multiply(9),])
-        );
-        assert_eq!(
-            819,
-            emulate_buttons(&[Button::Append(9), Button::Multiply(9), Button::Append(9),])
-        );
-        assert_eq!(
-            891,
-            emulate_buttons(&[Button::Append(9), Button::Append(9), Button::Multiply(9),])
-        );
-        assert_eq!(
-            999,
-            emulate_buttons(&[Button::Append(9), Button::Append(9), Button::Append(9),])
-        );
+        assert_eq!(0, emulate_buttons(0, &[]));
+        assert_eq!(1, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Octal, Button::Backspace,
+        ]));
+        assert_eq!(2, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Divide(2),
+            Button::Divide(2),
+        ]));
+        assert_eq!(4, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Divide(2),
+        ]));
+        assert_eq!(5, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Octal,
+            Button::Divide(2),
+        ]));
+        assert_eq!(8, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Multiply(9),
+            Button::Backspace,
+        ]));
+        assert_eq!(9, emulate_buttons(0, &[
+            Button::Append(9),
+        ]));
+        assert_eq!(11, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Octal,
+        ]));
+        assert_eq!(13, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Octal,
+            Button::Octal,
+        ]));
+        assert_eq!(36, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Divide(2),
+            Button::Multiply(9),
+        ]));
+        assert_eq!(40, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Multiply(9),
+            Button::Divide(2),
+        ]));
+        assert_eq!(49, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Append(9),
+            Button::Divide(2),
+        ]));
+        assert_eq!(81, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Multiply(9),
+        ]));
+        assert_eq!(89, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Multiply(9),
+            Button::Replace(1, 9),
+        ]));
+        assert_eq!(99, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Append(9),
+        ]));
+        assert_eq!(119, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Octal, Button::Append(9),
+        ]));
+        assert_eq!(121, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Multiply(9),
+            Button::Octal,
+        ]));
+        assert_eq!(143, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Append(9),
+            Button::Octal,
+        ]));
+        assert_eq!(729, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Multiply(9),
+            Button::Multiply(9),
+        ]));
+        assert_eq!(819, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Multiply(9),
+            Button::Append(9),
+        ]));
+        assert_eq!(891, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Append(9),
+            Button::Multiply(9),
+        ]));
+        assert_eq!(999, emulate_buttons(0, &[
+            Button::Append(9),
+            Button::Append(9),
+            Button::Append(9),
+        ]));
     }
 
     #[test]
@@ -205,7 +252,6 @@ mod tests {
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        assert_eq!(part_two("[9] [*9] [/2] [1->9] [oct] [bksp]"), Some(35332647));
     }
 }
