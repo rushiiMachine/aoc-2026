@@ -134,7 +134,8 @@ mod tests {
         assert_eq!(0, emulate_buttons(0, &[]));
         assert_eq!(1, emulate_buttons(0, &[
             Button::Append(9),
-            Button::Octal, Button::Backspace,
+            Button::Octal,
+            Button::Backspace,
         ]));
         assert_eq!(2, emulate_buttons(0, &[
             Button::Append(9),
