@@ -1,21 +1,25 @@
 use arrayvec::ArrayVec;
+use bitvec::vec::BitVec;
 use std::collections::hash_map::Entry;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 
 advent_of_code::solution!(6);
 
-// Parses the input into a directed adjacency list + the maximum lightbulb id.
-fn parse_adj_list(input: &str) -> HashMap<usize, ArrayVec<usize, 4>> {
-    let mut adj = HashMap::<usize, ArrayVec<usize, 4>>::new();
+type BulbId = usize;
+type GraphAdjList = HashMap<BulbId, ArrayVec<BulbId, 4>>;
+
+// Parses the undirected graph input into a directed adjacency list & maximum bulb id seen.
+fn parse_adj_list(input: &str) -> GraphAdjList {
+    let mut adj = GraphAdjList::new();
 
     for line in input.lines() {
         let mut tokens = line.split(&['-', ',']);
         let start = tokens.next().unwrap()
-            .parse::<usize>().unwrap();
+            .parse::<BulbId>().unwrap();
 
         let ends = tokens
-            .map(|tok| tok.parse::<usize>().unwrap())
-            .collect::<ArrayVec<usize, 4>>();
+            .map(|tok| tok.parse::<BulbId>().unwrap())
+            .collect::<ArrayVec<BulbId, 4>>();
 
         // Add reverse edges since graph is undirected
         for &end in &ends {
@@ -34,29 +38,36 @@ fn parse_adj_list(input: &str) -> HashMap<usize, ArrayVec<usize, 4>> {
     adj
 }
 
+// Corner vertices only have 2 edges; find their ids
+fn find_corners(adj: &GraphAdjList) -> ArrayVec<BulbId, 4> {
+    adj.iter()
+        .filter(|&(_, neighbors)| neighbors.len() == 2)
+        .map(|(&id, _)| id)
+        .collect::<ArrayVec<_, 4>>()
+}
 
 pub fn part_one(input: &str) -> Option<u64> {
     let adj = parse_adj_list(input);
-
-    // Corner vertices only have 2 edges; find their ids
-    let corners = adj.iter()
-        .filter(|(_, neighbors)| neighbors.len() == 2)
-        .map(|(&id, _)| id)
-        .collect::<ArrayVec<_, 4>>();
+    let max_id = *adj.keys().max().unwrap();
+    let corners = find_corners(&adj);
 
     // Modified BFS to run from all 4 corners at once to find center
-    let mut queue = VecDeque::from_iter(corners.iter().copied());
-    let mut visited = HashSet::<usize>::from_iter(corners);
-    while let Some(id) = queue.pop_front() {
+    let mut found = VecDeque::from_iter(corners.iter().copied());
+    let mut visited = BitVec::<usize>::repeat(false, max_id);
+    for &id in &corners {
+        // Mark corners as visited first
+        visited.set(id - 1, true);
+    }
+    while let Some(id) = found.pop_front() {
         // Last node visited should be the center
-        if queue.is_empty() {
+        if found.is_empty() {
             return Some(id as u64);
         }
 
         for &neighbor in &adj[&id] {
-            // Check neighbor not already visited
-            if visited.insert(neighbor) {
-                queue.push_back(neighbor);
+            // Ensure neighbor is not already visited
+            if !visited.replace(neighbor - 1, true) {
+                found.push_back(neighbor);
             }
         }
     }
