@@ -27,8 +27,10 @@ pico-args = "0.5.0"
 tinyjson = "2.5.1"
 
 # Solution dependencies
+array2d = "0.3.2"
 arrayvec = "0.7.9"
 bitvec = "1.1.1"
 indoc = "2.0.8"
 itertools = "0.15.0"
+nalgebra = "0.35.0"
 regex = "1.13.2"
