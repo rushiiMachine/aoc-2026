@@ -9,12 +9,12 @@ Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.
 
 | Day | Part 1 | Part 2 |
 | :---: | :---: | :---:  |
-| [Day 1](./src/bin/01.rs) | `30.7µs` | `30.9µs` |
-| [Day 2](./src/bin/02.rs) | `734.0ns` | `7.9µs` |
-| [Day 3](./src/bin/03.rs) | `61.9µs` | `9.6ms` |
-| [Day 4](./src/bin/04.rs) | `316.0µs` | `231.6µs` |
-| [Day 5](./src/bin/05.rs) | `15.9µs` | `653.1µs` |
-| [Day 6](./src/bin/06.rs) | `118.1µs` | `-` |
+| [Day 1](./src/bin/01.rs) | `30.5µs` | `30.6µs` |
+| [Day 2](./src/bin/02.rs) | `733.0ns` | `7.9µs` |
+| [Day 3](./src/bin/03.rs) | `60.7µs` | `9.5ms` |
+| [Day 4](./src/bin/04.rs) | `322.5µs` | `231.1µs` |
+| [Day 5](./src/bin/05.rs) | `15.9µs` | `654.3µs` |
+| [Day 6](./src/bin/06.rs) | `118.3µs` | `261.1µs` |
 | [Day 7](./src/bin/07.rs) | `-` | `-` |
 | [Day 8](./src/bin/08.rs) | `-` | `-` |
 | [Day 9](./src/bin/09.rs) | `-` | `-` |
@@ -22,8 +22,10 @@ Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.
 | [Day 11](./src/bin/11.rs) | `-` | `-` |
 | [Day 12](./src/bin/12.rs) | `-` | `-` |
 
-**Total: 11.07ms**
+**Total: 11.23ms**
 <!--- benchmarking table --->
+
+Ran on a Macbook M4 Pro, on battery, with High Power energy mode enabled.
 
 ---
 

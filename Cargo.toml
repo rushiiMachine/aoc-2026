@@ -1,7 +1,10 @@
 [package]
 name = "advent_of_code"
 version = "0.12.0"
-authors = ["Felix Spöttel <1682504+fspoettel@users.noreply.github.com>"]
+authors = [
+    "rushii (https://rushii.dev)",
+    "Felix Spöttel <1682504+fspoettel@users.noreply.github.com>", # Template
+]
 edition = "2024"
 default-run = "advent_of_code"
 publish = false
@@ -25,9 +28,6 @@ chrono = { version = "0.4.38", optional = true }
 dhat = { version = "0.3.3", optional = true }
 pico-args = "0.5.0"
 tinyjson = "2.5.1"
-
-# Solution dependencies
-array2d = "0.3.2"
 arrayvec = "0.7.9"
 bitvec = "1.1.1"
 indoc = "2.0.8"
